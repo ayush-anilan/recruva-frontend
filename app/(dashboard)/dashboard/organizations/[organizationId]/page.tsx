@@ -69,6 +69,7 @@ export default function organizationWorkspacePage(){
             title: "Jobs",
             description: "Create and manage job openings.",
             icon: "💼",
+            href: `/dashboard/organizations/${organizationId}/jobs`,
         },
         {
             title: "Candidates",
@@ -129,10 +130,10 @@ export default function organizationWorkspacePage(){
 
                 <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {sections.map((section) => (
-                        <div
+                        <Link
                             key={section.title}
-                            className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
-                        >
+                            href={section.href || "#"}
+                            className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"                     >
                             <span className="text-2xl">
                                 {section.icon}
                             </span>
@@ -148,7 +149,7 @@ export default function organizationWorkspacePage(){
                             <p className="mt-4 text-xs font-medium text-indigo-600">
                                 Coming soon
                             </p>
-                        </div>
+                        </Link>
                     ))}
                 </div>
             </div>
