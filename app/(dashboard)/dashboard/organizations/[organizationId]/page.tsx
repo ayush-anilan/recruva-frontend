@@ -75,6 +75,7 @@ export default function organizationWorkspacePage(){
             title: "Candidates",
             description: "Manage your organization's candidates.",
             icon: "👥",
+            href: `/dashboard/organizations/${organizationId}/candidates`,
         },
         {
             title: "Applications",
