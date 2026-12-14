@@ -81,6 +81,7 @@ export default function organizationWorkspacePage(){
             title: "Applications",
             description: "Track and manage job applications.",
             icon: "📋",
+            href: `/dashboard/organizations/${organizationId}/applications`,
         },
         {
             title: "Interviews",
