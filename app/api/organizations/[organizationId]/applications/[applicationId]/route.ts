@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
@@ -15,39 +16,46 @@ export async function GET(
   request: NextRequest,
   { params }: RouteContext
 ) {
-  const { organizationId } = await params;
+  try {
+    const { organizationId, applicationId } = await params;
 
-  const cookieStore = await cookies();
-  const token = cookieStore.get("recruva_token")?.value;
+    const cookieStore = await cookies();
+    const token = cookieStore.get("recruva_token")?.value;
 
-  if (!token) {
+    if (!token) {
+      return NextResponse.json(
+        { message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    const response = await fetch(
+      `${BACKEND_API_URL}/organizations/${organizationId}/applications/${applicationId}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+        },
+        cache: "no-store",
+      }
+    );
+
+    const data = await response.text();
+
+    return new NextResponse(data || null, {
+      status: response.status,
+      headers: {
+        "Content-Type":
+          response.headers.get("Content-Type") || "application/json",
+      },
+    });
+  } catch (error) {
+    console.error("Application details proxy error:", error);
+
     return NextResponse.json(
-      { message: "Unauthorized" },
-      { status: 401 }
+      { message: "Failed to fetch application details" },
+      { status: 500 }
     );
   }
-
-  const queryString = request.nextUrl.search;
-
-  const response = await fetch(
-    `${BACKEND_API_URL}/organizations/${organizationId}/applications${queryString}`,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    }
-  );
-
-  const data = await response.text();
-
-  return new NextResponse(data || null, {
-    status: response.status,
-    headers: {
-      "Content-Type":
-        response.headers.get("Content-Type") || "application/json",
-    },
-  });
 }

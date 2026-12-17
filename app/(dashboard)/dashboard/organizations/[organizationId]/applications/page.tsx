@@ -1,6 +1,7 @@
 
 "use client";
 
+import ApplicationKanbanBoard from "@/components/applications/ApplicationKanbanBoard";
 import {
     getOrganizationApplications,
     ApplicationListItem,
@@ -37,6 +38,7 @@ export default function ApplicationsPage() {
 
     const [applications, setApplications] = useState<ApplicationListItem[]>([]);
     const [jobs, setJobs] = useState<JobListItem[]>([]);
+    const [viewMode, setViewMode] = useState<"list" | "kanban">("list");
 
     const [isLoading, setIsLoading] = useState(true);
     const [isLoadingJobs, setIsLoadingJobs] = useState(true);
@@ -308,8 +310,36 @@ export default function ApplicationsPage() {
                 </div>
             </div>
 
+            <div className="mt-5 flex justify-end">
+    <div className="inline-flex rounded-lg border border-gray-200 bg-white p-1">
+        <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            className={`rounded-md px-4 py-2 text-sm font-medium ${
+                viewMode === "list"
+                    ? "bg-indigo-600 text-white"
+                    : "text-gray-600 hover:bg-gray-100"
+            }`}
+        >
+            List View
+        </button>
+
+        <button
+            type="button"
+            onClick={() => setViewMode("kanban")}
+            className={`rounded-md px-4 py-2 text-sm font-medium ${
+                viewMode === "kanban"
+                    ? "bg-indigo-600 text-white"
+                    : "text-gray-600 hover:bg-gray-100"
+            }`}
+        >
+            Kanban View
+        </button>
+    </div>
+</div>
+
             {/* Loading */}
-            {isLoading && (
+            {viewMode === "list" && isLoading && (
                 <p className="mt-8 text-sm text-gray-500">
                     Loading applications...
                 </p>
@@ -351,8 +381,16 @@ export default function ApplicationsPage() {
                 </div>
             )}
 
+            {viewMode === "kanban" && (
+    <ApplicationKanbanBoard
+        organizationId={organizationId}
+        search={debouncedSearch}
+        jobId={selectedJob}
+    />
+)}
+
             {/* Applications list */}
-            {!isLoading && !error && applications.length > 0 && (
+            {viewMode === "list" && !isLoading && !error && applications.length > 0 && (
                 <div className="mt-8 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
                     <div className="flex flex-col justify-between gap-3 border-b border-gray-100 px-5 py-4 sm:flex-row sm:items-center">
                         <h2 className="font-semibold text-gray-900">
